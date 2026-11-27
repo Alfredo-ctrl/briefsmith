@@ -1,26 +1,33 @@
 (function (root) {
+  // clasificacion por palabras clave, en ingles y español: no hay ningun modelo detras, solo listas
   const lenses = [
-    { id: "learning", label: "Learning", words: ["student", "study", "homework", "exam", "learn", "school", "course"], audience: "students and self-learners" },
-    { id: "productivity", label: "Productivity", words: ["task", "plan", "priority", "schedule", "focus", "work", "organize"], audience: "busy people managing daily work" },
-    { id: "health", label: "Wellbeing", words: ["health", "sleep", "mood", "stress", "gym", "habit", "water"], audience: "people building healthier routines" },
-    { id: "career", label: "Career", words: ["resume", "job", "interview", "portfolio", "career", "client", "freelance"], audience: "job seekers and early-career builders" },
-    { id: "creative", label: "Creative", words: ["design", "content", "write", "video", "music", "brand", "story"], audience: "creators and small teams" }
+    { id: "learning", label: "Learning", words: ["student", "study", "homework", "exam", "learn", "school", "course", "estudiante", "estudiar", "tarea", "examen", "aprender", "escuela", "curso", "clase", "apuntes"], audience: "students and self-learners" },
+    { id: "productivity", label: "Productivity", words: ["task", "plan", "priority", "schedule", "focus", "work", "organize", "tareas", "planificar", "prioridad", "agenda", "concentrar", "pendientes", "organizar"], audience: "busy people managing daily work" },
+    { id: "health", label: "Wellbeing", words: ["health", "sleep", "mood", "stress", "gym", "habit", "water", "salud", "dormir", "sueño", "ánimo", "estrés", "gimnasio", "hábito", "agua", "comer", "caminar"], audience: "people building healthier routines" },
+    { id: "career", label: "Career", words: ["resume", "job", "interview", "portfolio", "career", "client", "freelance", "currículum", "empleo", "entrevista", "portafolio", "carrera", "cliente", "freelance"], audience: "job seekers and early-career builders" },
+    { id: "creative", label: "Creative", words: ["design", "content", "write", "video", "music", "brand", "story", "diseño", "contenido", "escribir", "música", "marca", "historia"], audience: "creators and small teams" }
   ];
 
-  function buildBrief(text) {
+  const genericRisk = "Keep the first version small enough to finish and test.";
+
+  // armar el brief es lo unico que hace el archivo: el resto son plantillas con huecos
+  function buildBrief(text, name) {
     const input = String(text || "").trim();
     const sentences = splitSentences(input);
     const lens = detectLens(input);
-    const features = findFeatures(input, lens);
+    const picks = pickFeatures(input);
+    const features = findFeatures(input, lens, picks);
     const risks = findRisks(input);
-    const title = makeTitle(input, lens);
+    const title = makeTitle(input, lens, name);
     const audience = detectAudience(input, lens);
-    const promise = makePromise(title, audience, lens);
+    const promise = makePromise(title, audience.text, lens);
+    const aiMentioned = /\bai\b|inteligencia artificial/i.test(input);
+    const completeness = scoreCompleteness({ input, sentences, audience, picks, risks, aiMentioned });
 
     return {
       title,
       lens: lens.label,
-      audience,
+      audience: audience.text,
       promise,
       problem: sentences[0] || `People need a simpler way to handle ${lens.label.toLowerCase()} decisions.`,
       coreFlow: buildFlow(features),
@@ -29,7 +36,7 @@
       mvpScope: buildMvpScope(features),
       risks,
       nextSteps: buildNextSteps(features),
-      score: scoreIdea(input, features, risks),
+      completeness,
       text: ""
     };
   }
@@ -56,17 +63,18 @@
     return best;
   }
 
-  function findFeatures(text, lens) {
+  function pickFeatures(text) {
     const value = text.toLowerCase();
-    const picks = [
-      value.includes("paste") || value.includes("input") ? "Paste a messy idea or task list" : null,
-      value.includes("priority") || value.includes("first") ? "Rank what matters first" : null,
-      value.includes("mobile") || value.includes("phone") ? "Mobile-friendly experience" : null,
-      value.includes("ai") ? "AI-ready recommendation layer" : null,
-      value.includes("simple") || value.includes("friendly") ? "Low-friction interface" : null,
-      value.includes("export") || value.includes("share") ? "Exportable summary" : null
+    return [
+      value.includes("paste") || value.includes("pegar") || value.includes("input") ? "Paste a messy idea or task list" : null,
+      value.includes("priority") || value.includes("prioridad") || value.includes("first") || value.includes("primero") ? "Rank what matters first" : null,
+      value.includes("mobile") || value.includes("phone") || value.includes("móvil") || value.includes("teléfono") ? "Mobile-friendly experience" : null,
+      value.includes("simple") || value.includes("friendly") || value.includes("sencillo") || value.includes("fácil") ? "Low-friction interface" : null,
+      value.includes("export") || value.includes("share") || value.includes("exportar") || value.includes("compartir") ? "Exportable summary" : null
     ].filter(Boolean);
+  }
 
+  function findFeatures(text, lens, picks) {
     const defaults = {
       Learning: ["Capture study pressure", "Suggest a first focus block", "Explain the plan in plain language"],
       Productivity: ["Capture messy tasks", "Group work by urgency", "Create a realistic next-action list"],
@@ -81,36 +89,47 @@
   function findRisks(text) {
     const value = text.toLowerCase();
     const risks = [];
-    if (value.includes("ai")) risks.push("Avoid presenting AI suggestions as facts without user review.");
-    if (value.includes("student") || value.includes("exam")) risks.push("Keep guidance supportive instead of adding pressure.");
-    if (value.includes("health") || value.includes("mood")) risks.push("Do not replace professional advice.");
-    if (!risks.length) risks.push("Keep the first version small enough to finish and test.");
-    risks.push("Make the interface feel practical, not like a generic AI demo.");
+    if (/\bai\b|inteligencia artificial/i.test(value)) risks.push("Avoid presenting AI suggestions as facts without user review.");
+    if (value.includes("student") || value.includes("estudiante") || value.includes("exam") || value.includes("examen")) risks.push("Keep guidance supportive instead of adding pressure.");
+    if (value.includes("health") || value.includes("salud") || value.includes("mood") || value.includes("ánimo")) risks.push("Do not replace professional advice.");
+    if (!risks.length) risks.push(genericRisk);
     return risks;
   }
 
-  function makeTitle(text, lens) {
+  // el nombre lo pone el usuario; si no, se arma con las 2-3 palabras mas relevantes del texto, nunca con la primera que pase el filtro
+  function makeTitle(text, lens, name) {
+    const given = String(name || "").trim().replace(/\s+/g, " ");
+    if (given) return given.slice(0, 60);
+    const stopwords = ["with", "that", "they", "have", "want", "build", "simple", "maybe", "para", "con", "este", "esta", "quiero", "hacer", "tener", "algo", "sobre", "como", "cuando", "donde", "porque"];
     const words = String(text || "")
       .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, "")
+      .replace(/[^\p{L}0-9\s]/gu, "")
       .split(/\s+/)
-      .filter(word => word.length > 3 && !["with", "that", "they", "have", "want", "build", "simple", "maybe"].includes(word));
-    const keyword = singularize(words[0] || lens.label.toLowerCase());
-    return `${capitalize(keyword)}Pilot`;
+      .filter(word => word.length > 3 && !stopwords.includes(word));
+    const seen = new Map();
+    words.forEach((word, index) => {
+      const base = singularize(word);
+      const lensHit = lens.words.includes(base) || lens.words.some(keyword => keyword.length > 3 && base.startsWith(keyword));
+      const repeats = words.filter(other => other === word).length;
+      if (!seen.has(base)) seen.set(base, { word: base, score: (lensHit ? 2 : 0) + repeats, first: index });
+    });
+    const top = [...seen.values()].sort((a, b) => b.score - a.score || a.first - b.first).slice(0, 3);
+    if (!top.length) return `${lens.label} Brief`;
+    return top.map(item => capitalize(item.word)).join(" ");
   }
 
   function singularize(value) {
     if (value.endsWith("ies")) return `${value.slice(0, -3)}y`;
-    if (value.endsWith("s") && value.length > 5) return value.slice(0, -1);
+    if (value.endsWith("s") && value.length > 4 && !value.endsWith("ss")) return value.slice(0, -1);
     return value;
   }
 
   function detectAudience(text, lens) {
     const value = text.toLowerCase();
-    if (value.includes("student")) return "students who feel overloaded";
-    if (value.includes("client")) return "freelancers working with clients";
-    if (value.includes("team")) return "small teams moving quickly";
-    return lens.audience;
+    if (value.includes("student") || value.includes("estudiante")) return { text: "students who feel overloaded", specific: true };
+    if (value.includes("client") || value.includes("cliente")) return { text: "freelancers working with clients", specific: true };
+    if (value.includes("team") || value.includes("equipo")) return { text: "small teams moving quickly", specific: true };
+    return { text: lens.audience, specific: false };
   }
 
   function makePromise(title, audience, lens) {
@@ -127,8 +146,8 @@
 
   function buildAiAngle(text, lens) {
     const value = text.toLowerCase();
-    if (value.includes("ai")) return `Use AI as a decision-support layer for ${lens.label.toLowerCase()}, while keeping the user in control.`;
-    return `The current version uses local heuristics, and can later connect to an AI model for richer ${lens.label.toLowerCase()} recommendations.`;
+    if (/\bai\b|inteligencia artificial/i.test(value)) return `Use AI as a decision-support layer for ${lens.label.toLowerCase()}, while keeping the user in control.`;
+    return `The current version matches keywords to pick a lens and fill the sections, and can later connect to an AI model for richer ${lens.label.toLowerCase()} recommendations.`;
   }
 
   function buildMvpScope(features) {
@@ -143,18 +162,29 @@
     ];
   }
 
-  function scoreIdea(input, features, risks) {
-    const lengthScore = Math.min(35, Math.round(input.length / 8));
-    const featureScore = features.length * 8;
-    const riskPenalty = Math.max(0, risks.length - 1) * 3;
-    return Math.max(20, Math.min(96, 30 + lengthScore + featureScore - riskPenalty));
+  // no es un puntaje de calidad: solo cuenta que secciones tienen contenido sacado del texto y cuales quedaron con lo generico
+  function scoreCompleteness({ input, sentences, audience, picks, risks, aiMentioned }) {
+    const sections = [
+      { label: "Problem", filled: sentences.length > 0 },
+      { label: "Audience", filled: audience.specific },
+      { label: "Features", filled: picks.length > 0 },
+      { label: "AI angle", filled: aiMentioned },
+      { label: "Risks", filled: risks.some(risk => risk !== genericRisk) },
+      { label: "MVP scope", filled: picks.length > 0 }
+    ];
+    return {
+      filled: sections.filter(section => section.filled).length,
+      total: sections.length,
+      empty: sections.filter(section => !section.filled).map(section => section.label)
+    };
   }
 
   function formatBrief(brief) {
     const lines = [
       brief.title,
       "",
-      `Score: ${brief.score}/100`,
+      `Completeness: ${brief.completeness.filled}/${brief.completeness.total} sections with content`,
+      ...(brief.completeness.empty.length ? [`Missing: ${brief.completeness.empty.join(", ")}`] : []),
       `Lens: ${brief.lens}`,
       `Audience: ${brief.audience}`,
       "",

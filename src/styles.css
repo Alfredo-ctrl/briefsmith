@@ -174,15 +174,10 @@ h1 {
   line-height: 1.7;
 }
 
-.score-card,
 .input-panel,
 .brief-panel {
   background: var(--panel);
   border: 1px solid var(--line);
-}
-
-.score-card {
-  padding: 24px;
 }
 
 .parallax-frame {
@@ -197,10 +192,6 @@ h1 {
   object-fit: cover;
 }
 
-.parallax-frame .simpleParallax {
-  height: 100%;
-}
-
 .score-parallax {
   height: 160px;
   margin-top: 20px;
@@ -208,24 +199,11 @@ h1 {
   opacity: 0.9;
 }
 
-.score-card span,
 h3 {
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
-}
-
-.score-card strong {
-  display: block;
-  margin: 8px 0;
-  font-size: 4rem;
-  line-height: 1;
-}
-
-.score-card p {
-  margin: 0;
-  color: var(--muted);
 }
 
 .workspace {
