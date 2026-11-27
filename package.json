@@ -18,7 +18,7 @@
     "start": "python -m http.server 5180",
     "cli": "node bin/briefsmith.js --demo",
     "check": "node --check src/brief-engine.js && node --check src/app.js && node --check bin/briefsmith.js",
-    "test": "node --test tests/"
+    "test": "node --test"
   },
   "keywords": [
     "productivity",
