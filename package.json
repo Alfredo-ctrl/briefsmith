@@ -17,16 +17,16 @@
   "scripts": {
     "start": "python -m http.server 5180",
     "cli": "node bin/briefsmith.js --demo",
-    "check": "node --check src/brief-engine.js && node --check src/app.js && node --check bin/briefsmith.js"
+    "check": "node --check src/brief-engine.js && node --check src/app.js && node --check bin/briefsmith.js",
+    "test": "node --test tests/"
   },
   "keywords": [
-    "ai",
     "productivity",
     "project-planning",
     "web-app",
     "cli",
     "portfolio"
   ],
-  "author": "Alfredo Oliva",
+  "author": "Alfredo Ramos Olivan",
   "license": "MIT"
 }

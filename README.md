@@ -1,31 +1,12 @@
-<p align="center">
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/DOMAIN-TECHNICAL%20PLANNING-0F172A?style=flat-square&labelColor=05080F&color=0284C7" alt="DOMAIN: TECHNICAL PLANNING" />
-  <img src="https://img.shields.io/badge/OUTPUT-ARCHITECTURE%20SPECS-0F172A?style=flat-square&labelColor=05080F&color=1E293B" alt="OUTPUT: ARCHITECTURE SPECS" />
-  <img src="https://img.shields.io/badge/EXECUTION-CLIENT-SIDE-0F172A?style=flat-square&labelColor=05080F&color=1E293B" alt="EXECUTION: CLIENT-SIDE" />
-  <img src="https://img.shields.io/badge/STACK-JAVASCRIPT-0F172A?style=flat-square&labelColor=05080F&color=1E293B" alt="STACK: JAVASCRIPT" />
-</p>
-
----
-
 # BriefSmith
 
-BriefSmith turns rough AI product ideas into clear project briefs. It is built for students and builders who want to move from "I have an idea" to "I know what to build first."
+I write down a rough idea and it drafts a project brief I can build from: audience, problem, features, MVP scope, risks and next steps.
 
-![BriefSmith web app](assets/briefsmith-dashboard.png)
+It works with keyword matching, in English and Spanish. It picks one of five lenses (learning, productivity, wellbeing, career, creative) by counting which words from the idea match each list, then fills the sections from templates. There is no model behind it, and the README says so on purpose.
 
-## What It Does
+The title is yours: write a project name and it uses that. If you leave it empty, it builds a draft title from the 2–3 most relevant words in the text.
 
-- Detects the likely project lens: learning, productivity, wellbeing, career, or creative.
-- Extracts audience, promise, problem, AI angle, MVP scope, risks, and next steps.
-- Runs fully locally in the browser or terminal.
-- Helps shape AI-focused portfolio projects without needing an API key.
-
-## Why It Helps
-
-AI projects often start too vague. BriefSmith makes the first version smaller, clearer, and easier to explain in a README, demo, or LinkedIn post.
+Instead of a made-up score, it shows completeness: how many of the 6 sections (problem, audience, features, AI angle, risks, MVP scope) have content taken from your text, and which ones are still empty. Add detail to the idea and the count goes up.
 
 ## Run The Web App
 
@@ -57,6 +38,12 @@ From stdin:
 echo "AI app idea..." | node bin/briefsmith.js
 ```
 
+## Tests
+
+```bash
+npm test
+```
+
 ## Project Structure
 
 ```text
@@ -69,6 +56,10 @@ briefsmith/
   examples/idea.txt
 ```
 
+## License
+
+See [LICENSE](LICENSE).
+
 ## Author
 
-Alfredo Oliva
+Alfredo Ramos Olivan
