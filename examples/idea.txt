@@ -1,1 +1,1 @@
-I want to build an app for students who are overwhelmed with homework and exams. They paste everything they have to do, and it helps them decide what to work on first. It should be simple, friendly, maybe use AI later, and work on mobile.
+I want a small tool for freelancers to track invoices and remind clients when a payment is late. It should show what is paid, what is pending, and send a polite reminder by email. Keep it simple and cheap to run.
